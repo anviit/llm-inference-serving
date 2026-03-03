@@ -1,0 +1,24 @@
+# Engines
+engines/*.onnx
+engines/*.trt
+engines/*.pt
+engines/tinyllama_*
+
+# Profiling output
+profiling/traces/
+profiling/*.csv
+profiling/*.pickle
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+*.egg-info/
+dist/
+
+# HuggingFace cache
+.cache/
+
+# Env / logs
+.env
+*.log
