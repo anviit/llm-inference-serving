@@ -1,4 +1,4 @@
-# llm-inference-stack
+# llm-inference-serving
 
 Production LLM inference stack — TinyLlama 1.1B on RTX 4050 Laptop GPU.
 
@@ -45,7 +45,7 @@ FastAPI Gateway (:8080)
 
 ## Quickstart
 ```bash
-git clone <repo> && cd llm-inference-stack
+git clone <repo> && cd llm-inference-serving
 pip install torch transformers accelerate fastapi "uvicorn[standard]" \
     redis pynvml httpx aiohttp rich
 pip install -e .
@@ -82,7 +82,7 @@ curl http://localhost:8080/metrics
 
 ## Project Structure
 ```
-llm-inference-stack/
+llm-inference-serving/
 ├── src/
 │   ├── models/pytorch_baseline.py   # FP16 baseline
 │   ├── kernels/fused_attention.py   # Triton fused attention kernel
