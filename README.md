@@ -36,7 +36,7 @@ FastAPI Gateway (:8080)
 | Layer | Technology | Purpose |
 |-------|-----------|---------|
 | Model | TinyLlama 1.1B FP16 | Decoder-only transformer |
-| Kernel | OpenAI Triton fused attention | Reduced HBM round-trips |
+| Kernel | OpenAI Triton fused attention (standalone, **not enabled** in the gateway) | See attention benchmark below |
 | Cache | Redis 7.2 | Prompt deduplication |
 | Gateway | FastAPI + uvicorn | Async request routing |
 | Profiling | CUDA events + pynvml | GPU-accurate timing |
@@ -103,7 +103,17 @@ llm-inference-serving/
 
 **FP16** — 2x memory bandwidth vs FP32 on 192 GB/s RTX 4050L. Model fits in 2.6GB VRAM leaving headroom for KV-cache.
 
-**Fused attention kernel** — Triton kernel eliminates intermediate HBM writes on the attention matrix. ~15ms saved at S=512 vs PyTorch SDPA.
+**Fused attention kernel (experimental, not wired into serving)** — `src/kernels/fused_attention.py` is a drop-in Triton causal attention with a `patch_model_attention()` hook, but the gateway does not call it: the served model uses PyTorch SDPA. Benchmarked against SDPA (`benchmarks/bench_attention.py`, H=32, D=64, fp16, RTX 4050 Laptop, median):
+
+| Seq len | SDPA | Fused Triton | Result |
+|---|---|---|---|
+| 128 | 0.030 ms | 0.026 ms | 1.16× faster |
+| 256 | 0.054 ms | 0.050 ms | 1.08× faster |
+| 512 | 0.095 ms | 0.149 ms | 0.64× (slower) |
+| 1024 | 0.236 ms | 0.544 ms | 0.43× (slower) |
+| 2048 | 0.784 ms | 2.131 ms | 0.37× (slower) |
+
+It matches SDPA numerically (max error ≤ 0.001) but only wins at short sequences, and requires a power-of-two head dim ≤ 128. SDPA stays the default.
 
 **asyncio.Lock on GPU** — single GPU can't run concurrent inference. Lock serializes requests cleanly instead of corrupting CUDA state across threads.
 
