@@ -19,7 +19,7 @@ Production LLM inference stack — TinyLlama 1.1B on RTX 4050 Laptop GPU.
 | Success rate @ concurrency=10 | **100%** |
 | VRAM used | **2583 MB / 6141 MB** |
 
-Cold prefill (no cache) completes in 28ms P50. Cache hits return in 2ms. Decode runs at 39 tok/s — ~85% of theoretical max for the RTX 4050L's 192 GB/s memory bandwidth.
+Cold prefill (no cache) completes in 28ms P50. Cache hits return in 2ms. Decode runs at ~39 tok/s — about 45% of the memory-bandwidth ceiling (~87 tok/s: 2.2 GB of fp16 weights read per token at the RTX 4050L's 192 GB/s).
 
 ---
 
