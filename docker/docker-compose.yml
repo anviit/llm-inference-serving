@@ -11,7 +11,7 @@ services:
       - NVIDIA_DRIVER_CAPABILITIES=compute,utility
       - HF_HOME=/hf_cache
     volumes:
-      - /home/anvit/llm-stack-v2/model_repo:/models:ro
+      - ./model_repo:/models:ro
       - ${HOME}/.cache/huggingface:/hf_cache
     command: >
       tritonserver
